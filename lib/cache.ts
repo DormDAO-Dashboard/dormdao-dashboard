@@ -353,7 +353,7 @@ export const getAllPrices = unstable_cache(
     // Log any tickers that still lack a geckoId (and aren't intentional vault/premarket)
     const { TOKEN_META: META } = await import("./tokens");
     const noGeckoTickers = Object.entries(META).filter(([, m]) => !m.geckoId && !m.vault);
-    const noPriceTickers = noGeckoTickers.map(([t, m]) => `${t}${m.premarket ? " (premarket)" : ""}`);
+    const noPriceTickers = noGeckoTickers.filter(([, m]) => !m.dex).map(([t, m]) => `${t}${m.premarket ? " (premarket)" : ""}`);
     if (noPriceTickers.length > 0) {
       console.warn("[prices] Tickers without CoinGecko ID:", noPriceTickers.join(", "));
     }

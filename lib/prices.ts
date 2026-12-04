@@ -1,7 +1,8 @@
-import { TICKER_TO_COINGECKO } from "@/lib/tokens";
+import { TICKER_TO_COINGECKO, TICKER_TO_DEX } from "@/lib/tokens";
 import { withFetchTimeout } from "@/lib/fetchWithTimeout";
 
 const coingeckoFetch = withFetchTimeout(8_000);
+const dexFetch = withFetchTimeout(8_000);
 
 interface PriceEntry {
   usd: number;
@@ -63,7 +64,10 @@ export async function resolveGeckoIds(tickersInput: string[]): Promise<Map<strin
   // re-hit CoinGecko from scratch on every single call and had no fallback
   // if that one attempt got rate-limited. That's exactly why only recently
   // opened positions kept intermittently showing no price.
-  const unmappedTickers = tickers.filter((t) => !idsForTicker.has(t));
+  // DexScreener-priced tickers (TOKEN_META.dex) are deliberately left out:
+  // searching CoinGecko by their symbol is exactly how a same-ticker coin
+  // got priced in their place.
+  const unmappedTickers = tickers.filter((t) => !idsForTicker.has(t) && !TICKER_TO_DEX[t]);
   if (unmappedTickers.length > 0) {
     const { resolveGeckoId } = await import("@/lib/gecko-search");
     for (const t of unmappedTickers) {
@@ -72,6 +76,40 @@ export async function resolveGeckoIds(tickersInput: string[]): Promise<Map<strin
     }
   }
   return idsForTicker;
+}
+
+// DexScreener pair prices for tokens with no (correct) CoinGecko listing —
+// see TOKEN_META.dex. Cached in priceCache under "dex:<chain>:<pair>" with
+// the same TTL and stale-over-failure rules as the CoinGecko path.
+async function fetchDexPrices(pairs: { chainId: string; pairAddress: string }[]): Promise<void> {
+  const byChain = new Map<string, string[]>();
+  for (const { chainId, pairAddress } of pairs) {
+    byChain.set(chainId, [...(byChain.get(chainId) ?? []), pairAddress]);
+  }
+  for (const [chainId, addrs] of byChain) {
+    // DexScreener takes up to 30 pair addresses per call.
+    for (let i = 0; i < addrs.length; i += 30) {
+      const slice = addrs.slice(i, i + 30);
+      try {
+        const res = await dexFetch(`https://api.dexscreener.com/latest/dex/pairs/${chainId}/${slice.join(",")}`);
+        if (!res.ok) {
+          console.warn("[prices] DexScreener failed, serving stale/no data for:", slice.join(","));
+          continue;
+        }
+        const data = await res.json() as { pairs?: Array<{ pairAddress: string; priceUsd?: string; priceChange?: { h24?: number } }> | null };
+        for (const pair of data.pairs ?? []) {
+          const usd = Number(pair.priceUsd);
+          if (!(usd > 0)) continue;
+          priceCache.set(`dex:${chainId}:${pair.pairAddress.toLowerCase()}`, {
+            price: { usd, usd_24h_change: pair.priceChange?.h24 ?? 0 },
+            expiresAt: Date.now() + CACHE_TTL,
+          });
+        }
+      } catch {
+        console.warn("[prices] DexScreener failed, serving stale/no data for:", slice.join(","));
+      }
+    }
+  }
 }
 
 export async function getPricesForTickers(
@@ -129,10 +167,22 @@ export async function getPricesForTickers(
     });
   }
 
+  const dexTickers = [...new Set(tickersInput.map((t) => t.trim().toUpperCase()))].filter((t) => TICKER_TO_DEX[t]);
+  const dexKey = (t: string) => `dex:${TICKER_TO_DEX[t].chainId}:${TICKER_TO_DEX[t].pairAddress.toLowerCase()}`;
+  const staleDex = dexTickers.filter((t) => {
+    const cached = priceCache.get(dexKey(t));
+    return !cached || now >= cached.expiresAt;
+  });
+  if (staleDex.length > 0) await fetchDexPrices(staleDex.map((t) => TICKER_TO_DEX[t]));
+
   const prices: Record<string, { usd: number; usd_24h_change: number }> = {};
   for (const [ticker, id] of idsForTicker) {
     const cached = priceCache.get(id);
     if (cached) prices[ticker] = cached.price;
+  }
+  for (const t of dexTickers) {
+    const cached = priceCache.get(dexKey(t));
+    if (cached) prices[t] = cached.price;
   }
 
   return prices;

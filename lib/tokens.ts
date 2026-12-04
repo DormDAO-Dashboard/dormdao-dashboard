@@ -5,6 +5,10 @@ export interface TokenMeta {
   displayTicker?: string; // override ticker shown in UI (e.g. "RFL" for "REFLECT-BASE")
   premarket?: boolean;    // genuinely unlisted — show orange "Pre-market" badge
   vault?: boolean;        // DeFi vault position — show blue "Vault" badge
+  // Not on CoinGecko (or the CoinGecko ticker belongs to a different coin):
+  // price straight from this DEX pair on DexScreener instead. Takes priority
+  // over the CoinGecko search fallback, so a symbol collision can't win.
+  dex?: { chainId: string; pairAddress: string };
 }
 
 export const TOKEN_META: Record<string, TokenMeta> = {
@@ -34,6 +38,7 @@ export const TOKEN_META: Record<string, TokenMeta> = {
   HNT:               { name: "Helium",                  geckoId: "helium" },
   HYPE:              { name: "Hyperliquid",             geckoId: "hyperliquid" },
   "HYPERLIQUID VAULT": { name: "Hyperliquid Vault",     vault: true },
+  ICE:               { name: "Iceberg",                 dex: { chainId: "elysium", pairAddress: "0x15731a3f1c791bfd13cf6219694a3d1efd1a9847b01b3e63f862a18741146ce1" } },
   IXS:               { name: "IX Swap",                 geckoId: "ix-swap" },
   JLP:               { name: "Jupiter LP",              geckoId: "jupiter-perpetuals-liquidity-provider-token" },
   JTO:               { name: "Jito",                    geckoId: "jito-governance-token" },
@@ -76,4 +81,10 @@ export const TICKER_TO_COINGECKO: Record<string, string> = Object.fromEntries(
   Object.entries(TOKEN_META)
     .filter(([, m]) => m.geckoId)
     .map(([t, m]) => [t, m.geckoId as string])
+);
+
+export const TICKER_TO_DEX: Record<string, { chainId: string; pairAddress: string }> = Object.fromEntries(
+  Object.entries(TOKEN_META)
+    .filter(([, m]) => m.dex)
+    .map(([t, m]) => [t, m.dex as { chainId: string; pairAddress: string }])
 );
