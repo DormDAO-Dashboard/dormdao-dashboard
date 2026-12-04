@@ -1,5 +1,6 @@
 import { createHmac } from "crypto";
 import { Resend, type Attachment } from "resend";
+import type { User } from "@supabase/supabase-js";
 import { createServiceClient } from "@/lib/supabase/server";
 import type { PushPayload } from "@/lib/push";
 import type { Proposal } from "@/lib/proposals";
@@ -226,6 +227,19 @@ export function proposalVoteUrl(schoolSlug: string): string {
     : `${APP_URL}/schools/${schoolSlug}/vote`;
 }
 
+// Every auth user, not just the first page — listUsers caps a page at 1000,
+// so a single call would silently drop anyone past that from every send.
+export async function listAllAuthUsers(): Promise<User[]> {
+  const service = createServiceClient();
+  const all: User[] = [];
+  for (let page = 1; ; page++) {
+    const { data, error } = await service.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw error;
+    all.push(...data.users);
+    if (data.users.length < 1000) return all;
+  }
+}
+
 export async function getSchoolRecipients(schoolSlug: string): Promise<Recipient[]> {
   // Main DAO has no "school members" — only DormDAO admins are notified.
   const isMainDao = schoolSlug === MAIN_DAO_SLUG;
@@ -276,7 +290,7 @@ export async function getSchoolRecipients(schoolSlug: string): Promise<Recipient
   // aren't necessarily reflected as a profiles.role = 'dorm_admin' row (that
   // role can't even be granted through the admin members UI), so relying on
   // the dorm_admin query alone would silently skip them.
-  const { data: { users } } = await service.auth.admin.listUsers({ perPage: 1000 });
+  const users = await listAllAuthUsers();
   const emailById = new Map(users.map((u) => [u.id, u.email ?? null]));
 
   const emailSeen = new Set<string>();
@@ -313,7 +327,7 @@ export async function getAdminRecipients(): Promise<Recipient[]> {
     .select("id, vote_reminder_emails")
     .eq("role", "dorm_admin");
 
-  const { data: { users } } = await service.auth.admin.listUsers({ perPage: 1000 });
+  const users = await listAllAuthUsers();
   const emailById = new Map(users.map((u) => [u.id, u.email ?? null]));
 
   const emailSeen = new Set<string>();
