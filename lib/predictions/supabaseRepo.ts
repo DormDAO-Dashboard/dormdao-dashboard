@@ -21,7 +21,9 @@ export interface RoundRow {
 
 export interface PitchRow {
   id: string;
-  // The round's school, embedded through the round_number foreign key.
+  // The round's school, embedded through the round_number foreign key. Named
+  // explicitly: pm_rounds also points back at pm_pitches (selected_pitch_id),
+  // so an unnamed embed is ambiguous to PostgREST.
   // PostgREST returns one object for a many-to-one embed; its inferred type
   // is an array, so accept both.
   pm_rounds: { school: string } | Array<{ school: string }> | null;
@@ -58,7 +60,7 @@ export interface TradeRow {
 }
 
 const ROUND_COLUMNS = "number, school, published_at, medium_url, summary, selected_pitch_id";
-const PITCH_COLUMNS = "id, round_number, sector, analyst, market_title, outcome_label, venue, market_source, market_ids, side, entry_price, implied_price, sell_limit, sell_limit_before, stop_loss, exit_by, exit_price, exited_at, thesis, status, recorded_votes, pm_rounds(school)";
+const PITCH_COLUMNS = "id, round_number, sector, analyst, market_title, outcome_label, venue, market_source, market_ids, side, entry_price, implied_price, sell_limit, sell_limit_before, stop_loss, exit_by, exit_price, exited_at, thesis, status, recorded_votes, pm_rounds!pm_pitches_round_number_fkey(school)";
 const TRADE_COLUMNS = "id, pitch_id, action, contracts, price, executed_at, reason";
 
 const num = (value: Numeric) => Number(value);
