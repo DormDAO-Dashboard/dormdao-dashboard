@@ -5,7 +5,8 @@ import { cn } from "@/lib/predictions/format";
 import { predictionSchoolPath } from "@/lib/predictions/schools";
 
 const TABS = [
-  { path: "", label: "Latest Pitch" },
+  { path: "", label: "Overview" },
+  { path: "/latest", label: "Latest Pitch" },
   { path: "/portfolio", label: "Portfolio" },
   { path: "/performance", label: "Performance" },
   { path: "/archive", label: "Archive" },
@@ -21,8 +22,8 @@ export function PredictionsNav({ slug }: { slug: string }) {
       {TABS.map((t) => {
         const href = `${base}${t.path}`;
         const active = t.path === ""
-          ? pathname === href || pathname.startsWith(`${base}/pitches`)
-          : pathname.startsWith(href);
+          ? pathname === href
+          : pathname.startsWith(href) || (t.path === "/latest" && pathname.startsWith(`${base}/pitches`));
         return (
           <Link
             key={href}

@@ -1,6 +1,7 @@
 import { requirePredictionsAccess } from "@/lib/predictions/access";
 import Link from "next/link";
 import { predictionSchoolPath } from "@/lib/predictions/schools";
+import { slugify } from "@/lib/utils";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getRepo } from "@/lib/predictions/repo";
@@ -57,7 +58,8 @@ export default async function PitchPage({ params }: { params: Promise<{ slug: st
   const { slug, id } = await params;
   const repo = getRepo();
   const [pitch, rounds, trades] = await Promise.all([repo.getPitch(id), repo.listRounds(), repo.listTrades(id)]);
-  if (!pitch) notFound();
+  // A pitch is only shown under its own school's URL.
+  if (!pitch || slugify(pitch.school) !== slug) notFound();
 
   const { quotes, histories, alerts } = await loadPitches([pitch], rounds);
   const quote = quotes[pitch.id];

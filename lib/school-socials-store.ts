@@ -11,7 +11,7 @@ export type SchoolProfileOverride = Partial<SchoolSocials> & { photoUrl?: string
 export type SchoolSocialsOverrides = Record<string, SchoolProfileOverride>;
 
 // Link fields the editor exposes.
-export const EDITABLE_SOCIAL_FIELDS = ["website", "twitter", "linkedin", "instagram", "discord", "github", "telegram"] as const;
+export const EDITABLE_SOCIAL_FIELDS = ["website", "twitter", "linkedin", "instagram", "discord", "github", "telegram", "medium", "artemis"] as const;
 
 async function getStorage() {
   const supabase = createServiceClient();

@@ -3,7 +3,7 @@ import { pitchRole } from "@/lib/predictions/selection";
 import type { Round } from "@/lib/predictions/types";
 
 const round = (selectedPitchId: string | null): Round => ({
-  number: 6, publishedAt: "2026-10-14", mediumUrl: null, summary: null, selectedPitchId,
+  number: 6, school: "Oregon", publishedAt: "2026-10-14", mediumUrl: null, summary: null, selectedPitchId,
 });
 
 describe("pitchRole", () => {

@@ -8,42 +8,14 @@ import { SchoolTabs } from "@/components/SchoolTabs";
 import { SyncFooter } from "@/components/SyncFooter";
 import { SchoolLogo } from "@/components/SchoolLogo";
 import { SchoolSocialsEditor } from "@/components/SchoolSocialsEditor";
-import { schoolDisplayName, schoolNameFromSlug, type SchoolSocials } from "@/lib/schoolData";
+import { SchoolSocialLinks } from "@/components/SchoolSocialLinks";
+import { schoolDisplayName, schoolNameFromSlug } from "@/lib/schoolData";
 import { getEffectiveSchoolSocials, getSchoolPhotoUrl } from "@/lib/school-socials-store";
 import { getSchoolColors, accentBorderColor } from "@/lib/schoolColors";
 import { mergeHoldingsByTicker } from "@/lib/holdings";
 import { getScaledTokenSeasonPerformance } from "@/lib/seasonPerformance";
 import { SEASON_START_NAV_USD } from "@/lib/seasonBaseline";
-import { ArrowLeft, Globe, X, Link2, Camera, MessageSquare, Send, Code2 } from "lucide-react";
-
-function SocialLinks({ socials }: { socials: SchoolSocials }) {
-  const links: { href: string; icon: React.ReactNode; label: string }[] = [];
-  if (socials.website)   links.push({ href: socials.website,   icon: <Globe className="w-3.5 h-3.5" />,         label: "Website" });
-  if (socials.twitter)   links.push({ href: socials.twitter,   icon: <X className="w-3.5 h-3.5" />,             label: "Twitter" });
-  if (socials.linkedin)  links.push({ href: socials.linkedin,  icon: <Link2 className="w-3.5 h-3.5" />,         label: "LinkedIn" });
-  if (socials.instagram) links.push({ href: socials.instagram, icon: <Camera className="w-3.5 h-3.5" />,        label: "Instagram" });
-  if (socials.discord)   links.push({ href: socials.discord,   icon: <MessageSquare className="w-3.5 h-3.5" />, label: "Discord" });
-  if (socials.telegram)  links.push({ href: socials.telegram,  icon: <Send className="w-3.5 h-3.5" />,          label: "Telegram" });
-  if (socials.github)    links.push({ href: socials.github,    icon: <Code2 className="w-3.5 h-3.5" />,         label: "GitHub" });
-  if (links.length === 0) return null;
-
-  return (
-    <div className="flex flex-wrap gap-2 mb-6">
-      {links.map(({ href, icon, label }) => (
-        <a
-          key={label}
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-xs text-gray-700 dark:text-gray-400 border border-gray-700/60 hover:border-gray-500 hover:text-gray-200 px-2.5 py-1.5 rounded-lg transition-colors"
-        >
-          {icon}
-          {label}
-        </a>
-      ))}
-    </div>
-  );
-}
+import { ArrowLeft } from "lucide-react";
 
 async function SchoolContent({ slug }: { slug: string }) {
   const { schools, fetchedAt } = await getSchoolsData();
@@ -133,7 +105,7 @@ async function SchoolContent({ slug }: { slug: string }) {
         />
       </div>
 
-      <SocialLinks socials={socials} />
+      <SchoolSocialLinks socials={socials} />
 
       {/* KPI cards — always visible above tabs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">

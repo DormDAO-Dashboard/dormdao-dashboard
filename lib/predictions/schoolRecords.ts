@@ -1,35 +1,31 @@
 import { loadAllWithQuotes } from "@/lib/predictions/load";
-import { buildLeaderboard } from "@/lib/predictions/leaderboard";
-import { PREDICTION_SCHOOLS } from "@/lib/predictions/schools";
+import { activePositions, buildSchoolStats, rankSchools, type FundPosition, type RankedSchool, type SchoolStats } from "@/lib/predictions/fund";
+import { PREDICTION_PERIOD } from "@/lib/predictions/schools";
+import { SCHOOL_NAMES } from "@/lib/schoolData";
 import { slugify } from "@/lib/utils";
 
-export interface PredictionSchoolRecord {
-  name: string;
+export interface PredictionSchoolRecord extends RankedSchool {
   slug: string;
-  pitches: number;
-  selected: number;
-  hitRate: number | null;
-  wins: number;
-  closed: number;
-  avgReturn: number | null;
-  pnlUsd: number;
 }
 
-// Each school's overall record, best average return first. Pitches/trades
-// have no school field yet, so every pitch counts as Oregon's.
-export async function loadSchoolRecords(): Promise<PredictionSchoolRecord[]> {
-  const { rounds, pitches, trades, quotes } = await loadAllWithQuotes();
-  const record = buildLeaderboard(pitches, quotes, trades, rounds, "club")[0] ?? null;
+export interface PredictionOverview {
+  schools: PredictionSchoolRecord[];
+  active: FundPosition[];
+}
 
-  return PREDICTION_SCHOOLS.map((name) => ({
-    name,
-    slug: slugify(name),
-    pitches: record?.picks ?? 0,
-    selected: record?.selected ?? 0,
-    hitRate: record?.hitRate ?? null,
-    wins: record?.wins ?? 0,
-    closed: record?.closed ?? 0,
-    avgReturn: record?.avgReturn ?? null,
-    pnlUsd: record?.pnlUsd ?? 0,
-  })).sort((a, b) => (b.avgReturn ?? -Infinity) - (a.avgReturn ?? -Infinity));
+// Every DormDAO school (from the roster, not from whoever has traded), ranked
+// by prediction-markets portfolio return, plus every open position.
+export async function loadPredictionOverview(): Promise<PredictionOverview> {
+  const data = await loadAllWithQuotes();
+  const stats = SCHOOL_NAMES.map((name) => buildSchoolStats(name, data, PREDICTION_PERIOD.start));
+  return {
+    schools: rankSchools(stats).map((s) => ({ ...s, slug: slugify(s.name) })),
+    active: activePositions(data),
+  };
+}
+
+// One school's stats, computed the same way as its leaderboard row.
+export async function loadSchoolStats(name: string): Promise<SchoolStats> {
+  const data = await loadAllWithQuotes();
+  return buildSchoolStats(name, data, PREDICTION_PERIOD.start);
 }

@@ -86,6 +86,8 @@ export interface SchoolSocials {
   discord?: string;
   telegram?: string;
   github?: string;
+  medium?: string;   // publishing: pitch write-ups
+  artemis?: string;  // publishing: Artemis research profile
 }
 
 export const SCHOOL_DOMAINS: Record<string, string> = {
@@ -120,6 +122,8 @@ export const SCHOOL_SOCIALS: Record<string, SchoolSocials> = {
     twitter:   "https://twitter.com/oregonblock",
     instagram: "https://www.instagram.com/oregonblockchaingroup/",
     linkedin:  "https://www.linkedin.com/company/oregonblockchain/",
+    medium:    "https://medium.com/oregon-blockchain-group",
+    artemis:   "https://www.artemis.ai/profile/oregonblock",
   },
   "Cornell": {
     website: "https://www.cornellblockchain.org",

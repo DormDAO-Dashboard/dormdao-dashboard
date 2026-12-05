@@ -44,3 +44,26 @@ export function toneClass(value: number | null): string {
   if (value === null || value === 0) return "text-gray-500 dark:text-gray-400";
   return value > 0 ? "text-primary" : "text-danger";
 }
+
+const MINUS = "−"; // typographic minus, so negatives read clearly without color
+
+// Portfolio return: 8.44 → "+8.4%", -3.25 → "−3.3%", null → "—"
+export function portfolioPct(value: number | null): string {
+  if (value === null) return "—";
+  const shown = Math.abs(value).toFixed(1);
+  const sign = shown === "0.0" ? "" : value > 0 ? "+" : MINUS;
+  return `${sign}${shown}%`;
+}
+
+// P&L in dollars: 12.4 → "+$12.40", -7.1 → "−$7.10", 0 → "$0.00", null → "—"
+export function signedUsd(value: number | null): string {
+  if (value === null) return "—";
+  const shown = usd(Math.abs(value));
+  const sign = shown === "$0.00" ? "" : value > 0 ? "+" : MINUS;
+  return `${sign}${shown}`;
+}
+
+// Win–loss record: (4, 2) → "4–2"; unknown → "—"
+export function winLoss(wins: number | null, losses: number | null): string {
+  return wins === null || losses === null ? "—" : `${wins}–${losses}`;
+}

@@ -1,6 +1,5 @@
 import type { Pitch, Trade, Round } from "@/lib/predictions/types";
 import { SEED_PITCHES, SEED_TRADES, SEED_ROUNDS } from "@/lib/predictions/seed";
-import { stakeTrades } from "@/lib/predictions/stake";
 import { supabaseRepo } from "@/lib/predictions/supabaseRepo";
 
 // Data access for pages. Pages depend only on this interface, so the
@@ -28,19 +27,6 @@ const seedRepo: PredictionsRepo = {
   },
 };
 
-// Adds the assumed $50 stake fills (lib/predictions/stake.ts) to executed
-// pitches that have no real fills yet.
-function withStakes(repo: PredictionsRepo): PredictionsRepo {
-  return {
-    ...repo,
-    async listTrades(pitchId) {
-      const [pitches, rounds, real] = await Promise.all([repo.listPitches(), repo.listRounds(), repo.listTrades()]);
-      const all = [...real, ...stakeTrades(pitches, rounds, real)];
-      return pitchId ? all.filter((t) => t.pitchId === pitchId) : all;
-    },
-  };
-}
-
 export function getRepo(): PredictionsRepo {
-  return withStakes(process.env.PREDICTIONS_SOURCE === "supabase" ? supabaseRepo : seedRepo);
+  return process.env.PREDICTIONS_SOURCE === "supabase" ? supabaseRepo : seedRepo;
 }

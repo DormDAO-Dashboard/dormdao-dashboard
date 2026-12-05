@@ -12,6 +12,7 @@ type Numeric = string | number;
 
 export interface RoundRow {
   number: number;
+  school: string;
   published_at: string;
   medium_url: string | null;
   summary: string | null;
@@ -20,6 +21,10 @@ export interface RoundRow {
 
 export interface PitchRow {
   id: string;
+  // The round's school, embedded through the round_number foreign key.
+  // PostgREST returns one object for a many-to-one embed; its inferred type
+  // is an array, so accept both.
+  pm_rounds: { school: string } | Array<{ school: string }> | null;
   round_number: number;
   sector: Sector;
   analyst: string;
@@ -52,8 +57,8 @@ export interface TradeRow {
   reason: ExitReason | null;
 }
 
-const ROUND_COLUMNS = "number, published_at, medium_url, summary, selected_pitch_id";
-const PITCH_COLUMNS = "id, round_number, sector, analyst, market_title, outcome_label, venue, market_source, market_ids, side, entry_price, implied_price, sell_limit, sell_limit_before, stop_loss, exit_by, exit_price, exited_at, thesis, status, recorded_votes";
+const ROUND_COLUMNS = "number, school, published_at, medium_url, summary, selected_pitch_id";
+const PITCH_COLUMNS = "id, round_number, sector, analyst, market_title, outcome_label, venue, market_source, market_ids, side, entry_price, implied_price, sell_limit, sell_limit_before, stop_loss, exit_by, exit_price, exited_at, thesis, status, recorded_votes, pm_rounds(school)";
 const TRADE_COLUMNS = "id, pitch_id, action, contracts, price, executed_at, reason";
 
 const num = (value: Numeric) => Number(value);
@@ -79,6 +84,7 @@ function marketFromRow(row: Pick<PitchRow, "id" | "market_source" | "market_ids"
 export function roundFromRow(row: RoundRow): Round {
   return {
     number: row.number,
+    school: row.school,
     publishedAt: row.published_at,
     mediumUrl: row.medium_url,
     summary: row.summary,
@@ -87,8 +93,11 @@ export function roundFromRow(row: RoundRow): Round {
 }
 
 export function pitchFromRow(row: PitchRow): Pitch {
+  const round = Array.isArray(row.pm_rounds) ? row.pm_rounds[0] : row.pm_rounds;
+  if (!round) throw new Error(`pm_pitches ${row.id}: round ${row.round_number} not found`);
   return {
     id: row.id,
+    school: round.school,
     roundNumber: row.round_number,
     sector: row.sector,
     analyst: row.analyst,

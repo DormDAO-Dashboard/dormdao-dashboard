@@ -1,16 +1,16 @@
 import { requirePredictionsAccess } from "@/lib/predictions/access";
-import { loadSchoolRecords } from "@/lib/predictions/schoolRecords";
+import { loadPredictionOverview } from "@/lib/predictions/schoolRecords";
 import { PredictionSchoolsClient } from "@/components/predictions/PredictionSchoolsClient";
 
 export const revalidate = 60;
 
-// Predictions Schools tab — modeled on the main /schools page. Oregon is the
-// only school for now, and all pitches/trades are its own.
+// Predictions Schools tab — modeled on the main /schools page. Every DormDAO
+// school, linking to the same overview pages as the leaderboard.
 export default async function PredictionSchoolsPage() {
   // Gate in the page itself, not only the layout: Next renders layouts and
   // pages in parallel, so a layout-only check still streams page data.
   await requirePredictionsAccess();
-  const schools = await loadSchoolRecords();
+  const { schools } = await loadPredictionOverview();
 
   return (
     <div>

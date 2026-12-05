@@ -6,7 +6,6 @@ import { isPitchClosed, markPrice, pitchMark, returnPct, summarizePosition, with
 import { cents, signedPct, toneClass, usd } from "@/lib/predictions/format";
 import { SectorBadge, SideBadge } from "@/components/predictions/Badges";
 import { Stat } from "@/components/predictions/Stat";
-import { STAKE_USD } from "@/lib/predictions/stake";
 
 export const revalidate = 60;
 
@@ -55,7 +54,7 @@ export default async function PortfolioPage() {
     <div>
       <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">Fund Portfolio</h1>
       <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-        Dollar figures assume ${STAKE_USD} into each executed pick at its pitched entry price, held to resolution, until real fills are recorded.
+        Dollar figures come from recorded fills only. Executed picks without a recorded fill show no dollar figures.
       </p>
 
       <section className={`${card} mb-6`}>

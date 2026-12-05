@@ -14,6 +14,8 @@ interface SocialFields {
   discord: string;
   github: string;
   telegram: string;
+  medium: string;
+  artemis: string;
 }
 
 interface Props {
@@ -34,9 +36,11 @@ const FIELDS: { key: keyof SocialFields; label: string; placeholder: string }[] 
   { key: "discord",   label: "Discord",   placeholder: "https://discord.gg/…" },
   { key: "github",    label: "GitHub",    placeholder: "https://github.com/…" },
   { key: "telegram",  label: "Telegram",  placeholder: "https://t.me/…" },
+  { key: "medium",    label: "Medium",    placeholder: "https://medium.com/…" },
+  { key: "artemis",   label: "Artemis",   placeholder: "https://www.artemis.ai/profile/…" },
 ];
 
-const EMPTY: SocialFields = { website: "", twitter: "", linkedin: "", instagram: "", discord: "", github: "", telegram: "" };
+const EMPTY: SocialFields = { website: "", twitter: "", linkedin: "", instagram: "", discord: "", github: "", telegram: "", medium: "", artemis: "" };
 
 // Center-crops an image to a square PNG (512px max) so it fills the round
 // logo everywhere it shows.

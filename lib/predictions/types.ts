@@ -29,6 +29,7 @@ export type PitchRole = "voting" | "executed" | "paper";
 
 export interface Round {
   number: number;
+  school: string; // internal school name (SCHOOL_NAMES in lib/schoolData), e.g. "Oregon"
   publishedAt: string; // ISO date, e.g. "2026-10-14"
   mediumUrl: string | null;
   summary: string | null;
@@ -37,6 +38,7 @@ export interface Round {
 
 export interface Pitch {
   id: string;
+  school: string; // same as its round's school
   roundNumber: number;
   sector: Sector;
   analyst: string;

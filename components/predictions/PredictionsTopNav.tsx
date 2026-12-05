@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/predictions/format";
 
 const TABS = [
-  { href: "/predictions", label: "Leaderboard" },
+  { href: "/predictions", label: "Overview" },
   { href: "/predictions/schools", label: "Schools" },
 ];
 

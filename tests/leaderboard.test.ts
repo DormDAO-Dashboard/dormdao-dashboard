@@ -3,7 +3,7 @@ import { buildLeaderboard } from "@/lib/predictions/leaderboard";
 import type { Pitch, Quote, Trade, Round } from "@/lib/predictions/types";
 
 const pitch = (p: Partial<Pitch>): Pitch => ({
-  id: "p", roundNumber: 1, sector: "economics", analyst: "A", marketTitle: "m", outcomeLabel: "o",
+  id: "p", school: "Oregon", roundNumber: 1, sector: "economics", analyst: "A", marketTitle: "m", outcomeLabel: "o",
   venue: "kalshi", market: { source: "manual" }, side: "YES", entryPrice: 0.5, impliedPrice: 0.7,
   sellLimit: null, sellLimitBefore: null, stopLoss: null, exitBy: null, thesis: [], status: "open", votes: null,
   exitPrice: null, exitedAt: null,
@@ -15,7 +15,7 @@ const quote = (price: number, resolved = false): Quote => ({
 });
 
 const round = (number: number, selectedPitchId: string | null): Round => ({
-  number, publishedAt: "2026-10-14", mediumUrl: null, summary: null, selectedPitchId,
+  number, school: "Oregon", publishedAt: "2026-10-14", mediumUrl: null, summary: null, selectedPitchId,
 });
 
 describe("buildLeaderboard", () => {

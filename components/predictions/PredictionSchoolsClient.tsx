@@ -6,7 +6,7 @@ import { SchoolLogo } from "@/components/SchoolLogo";
 import { schoolDisplayName } from "@/lib/schoolData";
 import { createClient } from "@/lib/supabase/client";
 import { cn, slugify } from "@/lib/utils";
-import { signedPct, toneClass, usd } from "@/lib/predictions/format";
+import { portfolioPct, signedUsd, toneClass, winLoss } from "@/lib/predictions/format";
 import { predictionSchoolPath } from "@/lib/predictions/schools";
 
 import type { PredictionSchoolRecord } from "@/lib/predictions/schoolRecords";
@@ -28,8 +28,10 @@ function SchoolCard({ s, isYours }: { s: PredictionSchoolCardData; isYours: bool
             <h2 className="text-gray-900 dark:text-white font-semibold">{schoolDisplayName(s.name)}</h2>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-xs text-gray-700 dark:text-gray-400 font-medium">Avg Return</span>
-            <span className={cn("text-sm font-mono font-bold", toneClass(s.avgReturn))}>{signedPct(s.avgReturn)}</span>
+            <span className="text-xs text-gray-700 dark:text-gray-400 font-medium">Return</span>
+            <span className={cn("text-sm font-mono font-bold", toneClass(s.returnPct))}>
+              {s.status === "inactive" ? "No trades yet" : portfolioPct(s.returnPct)}
+            </span>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2 text-xs">
@@ -38,18 +40,16 @@ function SchoolCard({ s, isYours }: { s: PredictionSchoolCardData; isYours: bool
             <div className="font-mono text-gray-700 dark:text-gray-200">{s.pitches}</div>
           </div>
           <div>
-            <div className="text-gray-700 dark:text-gray-400">Fund P&amp;L</div>
-            <div className={cn("font-mono", toneClass(s.pnlUsd))}>{usd(s.pnlUsd, true)}</div>
+            <div className="text-gray-700 dark:text-gray-400">USD P&amp;L</div>
+            <div className={cn("font-mono", toneClass(s.pnlUsd))}>{signedUsd(s.pnlUsd)}</div>
           </div>
           <div>
-            <div className="text-gray-700 dark:text-gray-400">Hit Rate</div>
-            <div className="font-mono text-gray-700 dark:text-gray-400">
-              {s.hitRate === null ? "—" : `${Math.round(s.hitRate)}% (${s.wins}/${s.closed})`}
-            </div>
+            <div className="text-gray-700 dark:text-gray-400">Win–Loss</div>
+            <div className="font-mono text-gray-700 dark:text-gray-400">{winLoss(s.wins, s.losses)}</div>
           </div>
           <div>
-            <div className="text-gray-700 dark:text-gray-400">Selected</div>
-            <div className="font-mono text-gray-700 dark:text-gray-400">{s.selected}</div>
+            <div className="text-gray-700 dark:text-gray-400">Rank</div>
+            <div className="font-mono text-gray-700 dark:text-gray-400">{s.rank ?? "—"}</div>
           </div>
         </div>
         {isYours && (
