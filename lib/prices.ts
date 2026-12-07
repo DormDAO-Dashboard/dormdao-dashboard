@@ -1,4 +1,4 @@
-import { TICKER_TO_COINGECKO, TICKER_TO_DEX } from "@/lib/tokens";
+import { TICKER_TO_COINGECKO, TICKER_TO_DEX, type DexSource } from "@/lib/tokens";
 import { withFetchTimeout } from "@/lib/fetchWithTimeout";
 
 const coingeckoFetch = withFetchTimeout(8_000);
@@ -79,35 +79,72 @@ export async function resolveGeckoIds(tickersInput: string[]): Promise<Map<strin
 }
 
 // DexScreener pair prices for tokens with no (correct) CoinGecko listing —
-// see TOKEN_META.dex. Cached in priceCache under "dex:<chain>:<pair>" with
-// the same TTL and stale-over-failure rules as the CoinGecko path.
-async function fetchDexPrices(pairs: { chainId: string; pairAddress: string }[]): Promise<void> {
-  const byChain = new Map<string, string[]>();
-  for (const { chainId, pairAddress } of pairs) {
-    byChain.set(chainId, [...(byChain.get(chainId) ?? []), pairAddress]);
-  }
-  for (const [chainId, addrs] of byChain) {
+// see TOKEN_META.dex. Cached in priceCache under dexCacheKey() with the same
+// TTL and stale-over-failure rules as the CoinGecko path.
+type DexPair = {
+  pairAddress: string;
+  baseToken?: { address: string };
+  priceUsd?: string;
+  priceChange?: { h24?: number };
+  liquidity?: { usd?: number };
+};
+
+function dexCacheKey(src: DexSource): string {
+  return `dex:${src.chainId}:${src.pairAddress.toLowerCase()}`;
+}
+
+function cacheDexPair(src: DexSource, pair: DexPair): boolean {
+  const usd = Number(pair.priceUsd);
+  if (!(usd > 0)) return false;
+  priceCache.set(dexCacheKey(src), {
+    price: { usd, usd_24h_change: pair.priceChange?.h24 ?? 0 },
+    expiresAt: Date.now() + CACHE_TTL,
+  });
+  return true;
+}
+
+async function fetchDexPrices(sources: DexSource[]): Promise<void> {
+  const byChain = new Map<string, DexSource[]>();
+  for (const src of sources) byChain.set(src.chainId, [...(byChain.get(src.chainId) ?? []), src]);
+
+  const unpriced: DexSource[] = [];
+  for (const [chainId, chainSources] of byChain) {
     // DexScreener takes up to 30 pair addresses per call.
-    for (let i = 0; i < addrs.length; i += 30) {
-      const slice = addrs.slice(i, i + 30);
+    for (let i = 0; i < chainSources.length; i += 30) {
+      const slice = chainSources.slice(i, i + 30);
+      let pairs: DexPair[] = [];
       try {
-        const res = await dexFetch(`https://api.dexscreener.com/latest/dex/pairs/${chainId}/${slice.join(",")}`);
-        if (!res.ok) {
-          console.warn("[prices] DexScreener failed, serving stale/no data for:", slice.join(","));
-          continue;
-        }
-        const data = await res.json() as { pairs?: Array<{ pairAddress: string; priceUsd?: string; priceChange?: { h24?: number } }> | null };
-        for (const pair of data.pairs ?? []) {
-          const usd = Number(pair.priceUsd);
-          if (!(usd > 0)) continue;
-          priceCache.set(`dex:${chainId}:${pair.pairAddress.toLowerCase()}`, {
-            price: { usd, usd_24h_change: pair.priceChange?.h24 ?? 0 },
-            expiresAt: Date.now() + CACHE_TTL,
-          });
-        }
-      } catch {
-        console.warn("[prices] DexScreener failed, serving stale/no data for:", slice.join(","));
+        const res = await dexFetch(`https://api.dexscreener.com/latest/dex/pairs/${chainId}/${slice.map((s) => s.pairAddress).join(",")}`);
+        if (res.ok) pairs = ((await res.json()) as { pairs?: DexPair[] | null }).pairs ?? [];
+      } catch {}
+      const byAddr = new Map(pairs.map((p) => [p.pairAddress.toLowerCase(), p]));
+      for (const src of slice) {
+        const pair = byAddr.get(src.pairAddress.toLowerCase());
+        if (!pair || !cacheDexPair(src, pair)) unpriced.push(src);
       }
+    }
+  }
+
+  // A pinned pair can vanish (liquidity pulled, pool migrated) — fall back
+  // to the token's most-liquid pair rather than going unpriced.
+  for (const src of unpriced) {
+    if (!src.tokenAddress) {
+      console.warn("[prices] DexScreener has no price for pair", src.chainId, src.pairAddress);
+      continue;
+    }
+    try {
+      const res = await dexFetch(`https://api.dexscreener.com/tokens/v1/${src.chainId}/${src.tokenAddress}`);
+      const pairs = res.ok ? ((await res.json()) as DexPair[] | null) ?? [] : [];
+      const best = pairs
+        .filter((p) => p.baseToken?.address.toLowerCase() === src.tokenAddress!.toLowerCase())
+        .sort((a, b) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0))[0];
+      if (best && cacheDexPair(src, best)) {
+        console.warn(`[prices] pinned pair ${src.pairAddress} unavailable, priced ${src.tokenAddress} from ${best.pairAddress}`);
+      } else {
+        console.warn("[prices] DexScreener has no price for token", src.chainId, src.tokenAddress);
+      }
+    } catch {
+      console.warn("[prices] DexScreener token lookup failed for", src.chainId, src.tokenAddress);
     }
   }
 }
@@ -168,7 +205,7 @@ export async function getPricesForTickers(
   }
 
   const dexTickers = [...new Set(tickersInput.map((t) => t.trim().toUpperCase()))].filter((t) => TICKER_TO_DEX[t]);
-  const dexKey = (t: string) => `dex:${TICKER_TO_DEX[t].chainId}:${TICKER_TO_DEX[t].pairAddress.toLowerCase()}`;
+  const dexKey = (t: string) => dexCacheKey(TICKER_TO_DEX[t]);
   const staleDex = dexTickers.filter((t) => {
     const cached = priceCache.get(dexKey(t));
     return !cached || now >= cached.expiresAt;

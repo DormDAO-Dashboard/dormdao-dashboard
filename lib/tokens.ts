@@ -8,7 +8,15 @@ export interface TokenMeta {
   // Not on CoinGecko (or the CoinGecko ticker belongs to a different coin):
   // price straight from this DEX pair on DexScreener instead. Takes priority
   // over the CoinGecko search fallback, so a symbol collision can't win.
-  dex?: { chainId: string; pairAddress: string };
+  // tokenAddress, if given, is the fallback when the pinned pair disappears
+  // from DexScreener: the token's most-liquid pair is used instead.
+  dex?: DexSource;
+}
+
+export interface DexSource {
+  chainId: string;
+  pairAddress: string;
+  tokenAddress?: string;
 }
 
 export const TOKEN_META: Record<string, TokenMeta> = {
@@ -38,7 +46,7 @@ export const TOKEN_META: Record<string, TokenMeta> = {
   HNT:               { name: "Helium",                  geckoId: "helium" },
   HYPE:              { name: "Hyperliquid",             geckoId: "hyperliquid" },
   "HYPERLIQUID VAULT": { name: "Hyperliquid Vault",     vault: true },
-  ICE:               { name: "Iceberg",                 dex: { chainId: "elysium", pairAddress: "0x15731a3f1c791bfd13cf6219694a3d1efd1a9847b01b3e63f862a18741146ce1" } },
+  ICE:               { name: "Iceberg",                 dex: { chainId: "elysium", pairAddress: "0x0bca58fdaab2b74491fd4b634a7a56a67a1d67f402a149d49a8438bce423d72e", tokenAddress: "0x49c08C6Bb912f512A467a2973FB93Cb2c91436dE" } },
   IXS:               { name: "IX Swap",                 geckoId: "ix-swap" },
   JLP:               { name: "Jupiter LP",              geckoId: "jupiter-perpetuals-liquidity-provider-token" },
   JTO:               { name: "Jito",                    geckoId: "jito-governance-token" },
@@ -83,8 +91,8 @@ export const TICKER_TO_COINGECKO: Record<string, string> = Object.fromEntries(
     .map(([t, m]) => [t, m.geckoId as string])
 );
 
-export const TICKER_TO_DEX: Record<string, { chainId: string; pairAddress: string }> = Object.fromEntries(
+export const TICKER_TO_DEX: Record<string, DexSource> = Object.fromEntries(
   Object.entries(TOKEN_META)
     .filter(([, m]) => m.dex)
-    .map(([t, m]) => [t, m.dex as { chainId: string; pairAddress: string }])
+    .map(([t, m]) => [t, m.dex as DexSource])
 );
