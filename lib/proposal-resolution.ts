@@ -47,12 +47,11 @@ export async function resolveExpiredProposals(supabase: ServiceClient): Promise<
 }
 
 async function resolveOne(supabase: ServiceClient, proposal: Proposal): Promise<void> {
-  // "Passed" means at least 50% YES — not a strict majority, so an exact tie
-  // (e.g. 1 yes / 1 no) still passes and reposts to Main DAO. A proposal with
-  // zero votes cast stays "rejected" rather than auto-passing on an empty 0/0
-  // split.
-  const totalVotes = proposal.yes_votes + proposal.no_votes;
-  const resolvedStatus = totalVotes > 0 && proposal.yes_votes / totalVotes >= 0.5 ? "passed" : "rejected";
+  // Simple majority, no quorum: "passed" means strictly more than 50% of the
+  // votes cast are YES. An exact tie (e.g. 1 yes / 1 no) is rejected, and so
+  // is a proposal with zero votes cast. Any number of votes counts — there's
+  // no minimum turnout.
+  const resolvedStatus = proposal.yes_votes > proposal.no_votes ? "passed" : "rejected";
 
   // Atomic claim — a concurrent caller that already resolved this proposal
   // leaves zero rows matching status = 'active', so we bail without
