@@ -154,10 +154,12 @@ export function ProposalCard({
     <>
       {/* h-full so every card fills its grid cell — VotingClient's grid
           gives all rows the same height, so all cards match in size. */}
-      <div className="h-full rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900/30 overflow-hidden">
-        <div className="h-1 w-full" style={{ backgroundColor: colors.primary }} />
+      <div className="h-full rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900/30 overflow-hidden flex flex-col">
+        <div className="h-1 w-full shrink-0" style={{ backgroundColor: colors.primary }} />
 
-        <div className="p-5">
+        <div className="p-5 flex-1 flex flex-col">
+          {/* Content wrapped as one block so its own spacing is unchanged by the flex column — the column only exists to push the footer to the card bottom. */}
+          <div>
           {/* Header */}
           <div className="flex items-start justify-between gap-3 mb-3">
             <div className="min-w-0 flex-1">
@@ -465,18 +467,25 @@ export function ProposalCard({
             </div>
           )}
 
-          {isAdmin && onDelete && (
-            <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-800 flex justify-end">
-              <button
-                onClick={() => { setShowDeleteModal(true); setDeleteError(null); }}
-                title="Delete proposal"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-700 dark:text-gray-400 hover:text-red-500 hover:bg-red-500/10 transition-colors"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                Delete
-              </button>
+          </div>
+
+          <div className="mt-auto pt-3">
+            <div className="pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-3 min-h-[30px]">
+              <span className="text-xs text-gray-700 dark:text-gray-400">
+                Posted {new Date(proposal.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+              </span>
+              {isAdmin && onDelete && (
+                <button
+                  onClick={() => { setShowDeleteModal(true); setDeleteError(null); }}
+                  title="Delete proposal"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-700 dark:text-gray-400 hover:text-red-500 hover:bg-red-500/10 transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Delete
+                </button>
+              )}
             </div>
-          )}
+          </div>
         </div>
       </div>
 
