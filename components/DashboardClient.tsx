@@ -14,6 +14,21 @@ import { formatNav, formatUSD, formatPct } from "@/lib/utils";
 import Link from "next/link";
 import { ArrowRight, Camera, TrendingUp, TrendingDown } from "lucide-react";
 
+// Total NAV ÷ total starting value − 1, as a percentage. A school's starting
+// value is NAV / (1 + return); a school at −100% (nothing left to back a
+// starting value out of) is skipped. null when no school is usable.
+function totalPortfolioReturn(rows: SchoolRow[], returnOf: (r: SchoolRow) => number): number | null {
+  let navNow = 0;
+  let navStart = 0;
+  for (const r of rows) {
+    const ret = returnOf(r);
+    if (!Number.isFinite(ret) || !Number.isFinite(r.nav) || ret <= -100) continue;
+    navNow += r.nav;
+    navStart += r.nav / (1 + ret / 100);
+  }
+  return navStart > 0 ? (navNow / navStart - 1) * 100 : null;
+}
+
 function stdDev(values: number[]): number {
   if (values.length < 2) return 0;
   const mean = values.reduce((s, v) => s + v, 0) / values.length;
@@ -208,9 +223,15 @@ export function DashboardClient({
                              schools2324;
 
   const totalNAV = activeSchools.reduce((s, x) => s + x.nav, 0);
-  const avgUsdReturn = activeSchools.reduce((s, x) => s + x.usdReturn, 0) / (activeSchools.length || 1);
   const avgEthReturn = activeSchools.reduce((s, x) => s + x.ethReturn, 0) / (activeSchools.length || 1);
   const avgDeployed = activeSchools.reduce((s, x) => s + x.pctDeployed, 0) / (activeSchools.length || 1);
+  // Whole-portfolio return (every school's money combined), not the average
+  // of per-school returns: each school's starting value is backed out of its
+  // NAV and return, then total NAV is compared to total starting value. The
+  // ETH figure works the same way — every school's NAV converts to ETH at
+  // the same price, so that price cancels out of the ratio.
+  const portfolioUsdReturn = totalPortfolioReturn(activeSchools, (x) => x.usdReturn);
+  const portfolioEthReturn = totalPortfolioReturn(activeSchools, (x) => x.ethReturn);
 
   const ethReturns = activeSchools.map((s) => s.ethReturn);
   const winRate = ethReturns.length > 0
@@ -246,14 +267,14 @@ export function DashboardClient({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
         <KpiCard label="Total Portfolio NAV" value={formatNav(totalNAV)} />
         <KpiCard
-          label="Avg USD Return"
-          value={formatPct(avgUsdReturn)}
-          positive={avgUsdReturn >= 0}
+          label="Return vs USD"
+          value={portfolioUsdReturn != null ? formatPct(portfolioUsdReturn) : "—"}
+          positive={portfolioUsdReturn != null && portfolioUsdReturn >= 0}
         />
         <KpiCard
-          label="Avg ETH Return"
-          value={formatPct(avgEthReturn)}
-          positive={avgEthReturn >= 0}
+          label="Return vs ETH"
+          value={portfolioEthReturn != null ? formatPct(portfolioEthReturn) : "—"}
+          positive={portfolioEthReturn != null && portfolioEthReturn >= 0}
         />
         <KpiCard label="Avg Deployment" value={formatPct(avgDeployed, false)} />
       </div>
