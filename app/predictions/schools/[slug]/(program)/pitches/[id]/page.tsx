@@ -69,7 +69,7 @@ export default async function PitchPage({ params }: { params: Promise<{ slug: st
   const round = rounds.find((w) => w.number === pitch.roundNumber);
 
   return (
-    <div className="max-w-4xl">
+    <div>
       <Link href={predictionSchoolPath(slug)} className="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mb-6 transition-colors">
         <ArrowLeft className="w-4 h-4" /> Back
       </Link>
@@ -127,7 +127,7 @@ export default async function PitchPage({ params }: { params: Promise<{ slug: st
 
       <div className={`${card} mb-6`}>
         <h2 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Thesis</h2>
-        <div className="space-y-3 text-gray-700 dark:text-gray-300 leading-relaxed">
+        <div className="max-w-3xl space-y-3 text-gray-700 dark:text-gray-300 leading-relaxed">
           {pitch.thesis.map((para, i) => <p key={i}>{para}</p>)}
         </div>
         {round?.mediumUrl && (

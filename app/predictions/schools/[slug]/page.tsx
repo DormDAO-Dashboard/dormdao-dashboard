@@ -18,7 +18,7 @@ export default async function PredictionSchoolOverviewPage({ params }: { params:
   const stats = await loadSchoolStats(name);
 
   return (
-    <div className="max-w-4xl">
+    <div>
       <SchoolStatsBar stats={stats} periodLabel={PREDICTION_PERIOD.label} />
       <PositionsSection title="Open Positions" positions={stats.open} empty="No open positions." />
       <PositionsSection title="Closed Positions" positions={stats.closed} empty={`No closed positions in the ${PREDICTION_PERIOD.label}.`} />
