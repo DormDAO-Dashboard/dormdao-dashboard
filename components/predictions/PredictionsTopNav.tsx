@@ -13,7 +13,7 @@ const TABS = [
 export function PredictionsTopNav() {
   const pathname = usePathname();
   return (
-    <nav className="flex gap-1 overflow-x-auto border-b border-gray-200 dark:border-gray-800 mb-6">
+    <nav className="flex gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-b border-gray-200 dark:border-gray-800 mb-6">
       {TABS.map((t) => {
         const active = t.href === "/predictions" ? pathname === t.href : pathname.startsWith(t.href);
         return (
