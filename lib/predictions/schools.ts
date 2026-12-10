@@ -3,7 +3,7 @@ import { SCHOOL_NAMES } from "@/lib/schoolData";
 import { SEASON_START_DATE } from "@/lib/seasonBaseline";
 
 // Schools running a prediction-markets program: they get the full set of
-// tabs (Latest Pitch, Portfolio, Performance, Archive, Submit Pitch). Every
+// tabs (Latest Pitch, Portfolio, Performance, Archive). Every
 // other DormDAO school still gets an overview page, so the leaderboard can
 // show schools that haven't started yet.
 export const PREDICTION_SCHOOLS = ["Oregon"] as const;

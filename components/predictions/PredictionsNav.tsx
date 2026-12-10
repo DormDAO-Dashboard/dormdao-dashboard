@@ -10,7 +10,6 @@ const TABS = [
   { path: "/portfolio", label: "Portfolio" },
   { path: "/performance", label: "Performance" },
   { path: "/archive", label: "Archive" },
-  { path: "/submit", label: "Submit Pitch" },
 ];
 
 // Sub-tabs of one school's prediction page (/predictions/schools/[slug]).

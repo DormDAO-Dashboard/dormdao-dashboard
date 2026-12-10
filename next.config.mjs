@@ -23,7 +23,10 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/predictions/leaderboard", destination: "/predictions/schools/oregon/performance", permanent: false },
-      { source: "/predictions/:tab(portfolio|archive|submit)", destination: "/predictions/schools/oregon/:tab", permanent: false },
+      { source: "/predictions/:tab(portfolio|archive)", destination: "/predictions/schools/oregon/:tab", permanent: false },
+      // The Submit Pitch tab was removed; send old links to the overview.
+      { source: "/predictions/submit", destination: "/predictions/schools/oregon", permanent: false },
+      { source: "/predictions/schools/:slug/submit", destination: "/predictions/schools/:slug", permanent: false },
       { source: "/predictions/pitches/:id", destination: "/predictions/schools/oregon/pitches/:id", permanent: false },
     ];
   },
