@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { avatarSrc } from "@/lib/penguins";
 import { usePathname } from "next/navigation";
 import { Trophy, GraduationCap, BarChart2, Info, Activity, Sun, Moon, User, Newspaper, MessagesSquare, BookOpen, MoreHorizontal, X } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
@@ -135,7 +136,7 @@ export function Navbar() {
                 <Link href="/profile" aria-label="Your profile">
                   {(profileAvatar ?? user.user_metadata?.avatar_url) ? (
                     <Image
-                      src={(profileAvatar ?? user.user_metadata?.avatar_url) as string}
+                      src={avatarSrc(profileAvatar ?? user.user_metadata?.avatar_url) as string}
                       width={30}
                       height={30}
                       alt="avatar"

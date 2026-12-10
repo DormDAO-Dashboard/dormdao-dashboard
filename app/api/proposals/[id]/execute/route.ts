@@ -6,6 +6,7 @@ import { canModerate } from "@/lib/auth-utils";
 import { sendExecutionEmail } from "@/lib/email";
 import { MAIN_DAO_SLUG } from "@/lib/main-dao";
 import type { Proposal } from "@/lib/proposals";
+import { IMMUTABLE_UPLOAD_CACHE_SECONDS } from "@/lib/storage-cache";
 
 export async function PATCH(
   req: NextRequest,
@@ -107,7 +108,7 @@ export async function PATCH(
     const bytes = await image.arrayBuffer();
     const { error: uploadError } = await service.storage
       .from("token-documents")
-      .upload(storagePath, bytes, { contentType: image.type, upsert: false });
+      .upload(storagePath, bytes, { contentType: image.type, cacheControl: IMMUTABLE_UPLOAD_CACHE_SECONDS, upsert: false });
     if (uploadError) {
       return NextResponse.json({ error: `Screenshot upload failed: ${uploadError.message}` }, { status: 500 });
     }

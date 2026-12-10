@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { avatarSrc as toAvatarSrc } from "@/lib/penguins";
 import { usePathname } from "next/navigation";
 import {
   Trophy, GraduationCap, BarChart2, DollarSign, Activity,
@@ -140,7 +141,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         .from("profiles").select("avatar_url, school, is_alumni").eq("id", u.id).single();
       if (error) throw error;
       setAvatarSrc(
-        p?.avatar_url ?? (u.user_metadata?.avatar_url as string | undefined) ?? null
+        toAvatarSrc(p?.avatar_url ?? (u.user_metadata?.avatar_url as string | undefined))
       );
       setUserSchool((p?.school as string | null) ?? null);
       setIsAlumni(p?.is_alumni === true);

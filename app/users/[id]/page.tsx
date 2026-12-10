@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { avatarSrc } from "@/lib/penguins";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { ArrowLeft, User, Pencil, Eye, EyeOff, ExternalLink } from "lucide-react";
 import { NoteCard } from "@/components/notes/NoteCard";
@@ -104,7 +105,7 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
       <div className="rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900/30 p-6 mb-6">
         <div className="flex items-start gap-5">
           {profile.avatar_url ? (
-            <Image src={profile.avatar_url as string} width={72} height={72}
+            <Image src={avatarSrc(profile.avatar_url as string) as string} width={72} height={72}
               alt={profile.display_name as string}
               className="rounded-xl shrink-0 object-cover border border-gray-200 dark:border-gray-700"
               unoptimized />

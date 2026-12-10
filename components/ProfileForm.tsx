@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { avatarSrc } from "@/lib/penguins";
 import { createClient } from "@/lib/supabase/client";
 import { slugify } from "@/lib/utils";
 import { AvatarPicker } from "@/components/AvatarPicker";
@@ -142,7 +143,7 @@ function SetupCard({
               </label>
               <div className="flex items-center gap-4">
                 {avatarUrl ? (
-                  <Image src={avatarUrl} width={48} height={48} alt="avatar"
+                  <Image src={avatarSrc(avatarUrl) as string} width={48} height={48} alt="avatar"
                     className="rounded-xl border border-gray-700 object-cover shrink-0" unoptimized />
                 ) : (
                   <div className="w-12 h-12 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center shrink-0">
@@ -367,7 +368,7 @@ function NormalProfile({
       <div className="flex flex-col gap-5">
         <div className="rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900/30 p-5 flex items-center gap-4">
           {avatarUrl ? (
-            <Image src={avatarUrl} width={56} height={56} alt="avatar"
+            <Image src={avatarSrc(avatarUrl) as string} width={56} height={56} alt="avatar"
               className="rounded-xl shrink-0 object-cover" unoptimized />
           ) : (
             <div className="w-14 h-14 rounded-xl bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center shrink-0">
@@ -468,7 +469,7 @@ function NormalProfile({
       {/* Avatar + identity */}
       <div className="rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900/30 p-5 flex items-center gap-4">
         {avatarUrl ? (
-          <Image src={avatarUrl} width={56} height={56} alt="avatar"
+          <Image src={avatarSrc(avatarUrl) as string} width={56} height={56} alt="avatar"
             className="rounded-xl shrink-0 object-cover" unoptimized />
         ) : (
           <div className="w-14 h-14 rounded-xl bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center shrink-0">

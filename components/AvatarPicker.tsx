@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { X } from "lucide-react";
-import { PUDGY_AVATARS } from "@/lib/penguins";
+import { PUDGY_AVATARS, avatarSrc } from "@/lib/penguins";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -12,7 +12,7 @@ interface Props {
 
 export function AvatarPicker({ current, onSelect }: Props) {
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState<string | null>(current);
+  const [selected, setSelected] = useState<string | null>(avatarSrc(current));
 
   function choose(url: string) {
     setSelected(url);

@@ -3,6 +3,7 @@ import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { getDefaultVisibility } from "@/lib/documents";
 import { isAdminUser } from "@/lib/admin-config";
 import { MAIN_DAO_NAME, isMainDaoAuthorized } from "@/lib/main-dao";
+import { IMMUTABLE_UPLOAD_CACHE_SECONDS } from "@/lib/storage-cache";
 
 export async function POST(req: NextRequest) {
   // Auth: must be signed in with a school matching the uploaded document's school
@@ -77,6 +78,7 @@ export async function POST(req: NextRequest) {
       .from("token-documents")
       .upload(storagePath, bytes, {
         contentType: file.type || "application/pdf",
+        cacheControl: IMMUTABLE_UPLOAD_CACHE_SECONDS,
         upsert: false,
       });
 

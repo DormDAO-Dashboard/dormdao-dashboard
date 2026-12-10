@@ -4,6 +4,25 @@
 // hitting the gateway's rate limiting). See scripts/migrate-pudgy-avatars.mjs.
 const BASE = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/pudgy-avatars`;
 
+// The originals ({id}.png, ~300 KB each) are kept in the bucket, but the site
+// serves 256px WebP copies under v2/ (~10–15 KB, cached for a year) — see
+// scripts/optimize-pudgy-avatars.mjs. Full-size PNGs on every page were
+// blowing through Supabase's cached-egress quota.
+const OPTIMIZED_DIR = "v2";
+const LEGACY_AVATAR = /\/pudgy-avatars\/(\d+)\.png$/;
+
+export function optimizedAvatarUrl(id: number): string {
+  return `${BASE}/${OPTIMIZED_DIR}/${id}.webp`;
+}
+
+// Profiles chosen before the switch still store the legacy .png URL; map it
+// to the small copy at render time. Any other URL (Google, school photos)
+// passes through unchanged.
+export function avatarSrc(url: string | null | undefined): string | null {
+  if (!url) return null;
+  return url.replace(LEGACY_AVATAR, `/pudgy-avatars/${OPTIMIZED_DIR}/$1.webp`);
+}
+
 // 300 IDs evenly spaced across the full 0–8887 collection
 export const PUDGY_AVATARS = [
      0,  30,  59,  89, 119, 149, 178, 208, 238, 267,
@@ -38,6 +57,6 @@ export const PUDGY_AVATARS = [
   8613,8643,8672,8702,8732,8762,8791,8821,8851,8880,
 ].map((id) => ({
   id,
-  url: `${BASE}/${id}.png`,
+  url: optimizedAvatarUrl(id),
   label: `Pudgy #${id}`,
 }));

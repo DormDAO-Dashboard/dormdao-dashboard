@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { avatarSrc } from "@/lib/penguins";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { SchoolLogo } from "@/components/SchoolLogo";
@@ -43,7 +44,7 @@ function MemberCard({ m, schoolName }: { m: FilteredMember; schoolName: string }
       {/* Avatar + name */}
       <div className="flex items-center gap-3">
         {m.avatar_url && !avatarFailed ? (
-          <Image src={m.avatar_url} width={40} height={40} alt={m.display_name}
+          <Image src={avatarSrc(m.avatar_url) as string} width={40} height={40} alt={m.display_name}
             className="rounded-lg shrink-0 object-cover" unoptimized
             onError={() => setAvatarFailed(true)} />
         ) : (

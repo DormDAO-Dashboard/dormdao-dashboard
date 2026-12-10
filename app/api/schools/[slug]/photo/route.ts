@@ -4,6 +4,7 @@ import { schoolNameFromSlug, SCHOOL_DOMAINS } from "@/lib/schoolData";
 import { getSchoolPhotoUrl, saveSchoolSocialsOverride } from "@/lib/school-socials-store";
 import { canEditSchoolProfile } from "@/lib/school-profile-access";
 import { LOCAL_SCHOOL_LOGOS } from "@/lib/school-logos";
+import { IMMUTABLE_UPLOAD_CACHE_SECONDS } from "@/lib/storage-cache";
 
 const BUCKET = "school-photos";
 const MAX_BYTES = 2 * 1024 * 1024;
@@ -61,7 +62,7 @@ export async function POST(
 
   const store = await storage();
   const path = `${slug}/${Date.now()}.${ext}`;
-  const { error } = await store.upload(path, await file.arrayBuffer(), { contentType: file.type, upsert: false });
+  const { error } = await store.upload(path, await file.arrayBuffer(), { contentType: file.type, cacheControl: IMMUTABLE_UPLOAD_CACHE_SECONDS, upsert: false });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   const photoUrl = store.getPublicUrl(path).data.publicUrl;

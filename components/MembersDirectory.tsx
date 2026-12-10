@@ -1,6 +1,7 @@
 "use client";
 import { useState, useMemo } from "react";
 import Image from "next/image";
+import { avatarSrc } from "@/lib/penguins";
 import Link from "next/link";
 import { ExternalLink, Search } from "lucide-react";
 import { SchoolLogo } from "@/components/SchoolLogo";
@@ -37,7 +38,7 @@ function MemberRow({ m }: { m: MemberProfile }) {
     <Link href={`/users/${m.id}`}
       className="flex items-center gap-4 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors">
       {m.avatar_url && !avatarFailed ? (
-        <Image src={m.avatar_url} width={36} height={36} alt={m.display_name}
+        <Image src={avatarSrc(m.avatar_url) as string} width={36} height={36} alt={m.display_name}
           className="rounded-lg shrink-0 object-cover" unoptimized
           onError={() => setAvatarFailed(true)} />
       ) : (
