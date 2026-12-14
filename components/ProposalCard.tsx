@@ -163,10 +163,12 @@ export function ProposalCard({
           {/* Header */}
           <div className="flex items-start justify-between gap-3 mb-3">
             <div className="min-w-0 flex-1">
+              {/* Title is the headline — wraps (up to 3 lines, full title on
+                  hover past that) rather than truncating to one line. */}
+              <h3 title={proposal.title} className="font-bold text-lg leading-snug text-gray-900 dark:text-white break-words line-clamp-3 mb-1.5">
+                {proposal.title}
+              </h3>
               <div className="flex items-center gap-2 mb-1 flex-wrap">
-                <span className="font-mono font-bold text-lg text-gray-900 dark:text-white">
-                  ${proposal.token_ticker}
-                </span>
                 <span className="text-sm text-gray-700 dark:text-gray-400">{proposal.token_name}</span>
                 <span className={cn(
                   "text-xs px-2 py-0.5 rounded font-medium",
@@ -188,12 +190,11 @@ export function ProposalCard({
                 </p>
               )}
             </div>
-            {/* Capped at half the header and truncated (full title on
-                hover) — it used to be shrink-0, so a long reposted title
-                squeezed the left column until "Buy x ETH" wrapped. */}
+            {/* Capped at half the header and truncated, so a long ticker or
+                target can never squeeze the title column. */}
             <div className="min-w-0 max-w-[50%] flex flex-col items-end gap-1 text-right">
-              <span title={proposal.title} className="block max-w-full truncate text-xs text-gray-700 dark:text-gray-400 font-mono">
-                {proposal.title}
+              <span title={`$${proposal.token_ticker}`} className="block max-w-full truncate text-xs text-gray-700 dark:text-gray-400 font-mono">
+                ${proposal.token_ticker}
               </span>
               {proposal.price_target != null && (
                 <span className="block max-w-full truncate text-xs text-gray-700 dark:text-gray-400 font-mono">
