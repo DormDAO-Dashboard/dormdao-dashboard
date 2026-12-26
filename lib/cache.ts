@@ -8,7 +8,7 @@ import { getPricesForTickers } from "./prices";
 import { SEASON_START_NAV_USD, SEASON_START_NAV_ETH, SEASON_START_ETH_USD, inceptionBaselineForYear, getSchools2526 } from "./seasonBaseline";
 import { HYPERLIQUID_VAULT_POSITIONS } from "./hyperliquidVaults";
 import { getVaultUserEquityUsd } from "./hyperliquid";
-import { SCHOOL_NAMES } from "./schoolData";
+import { SCHOOL_NAMES, isActiveSchool } from "./schoolData";
 
 export type { SchoolRowWithHoldings } from "./sheets";
 
@@ -349,9 +349,35 @@ function emptySchoolsCache(): SchoolsCache {
 export async function getSchoolsData(): Promise<SchoolsCache> {
   if (await isDataCollectionPaused()) {
     const snapshot = await getSchoolsSnapshot<SchoolsCache>();
-    return snapshot ?? emptySchoolsCache();
+    return withoutRetiredSchools(snapshot ?? emptySchoolsCache());
   }
-  return getSchoolsDataLive();
+  return withoutRetiredSchools(await getSchoolsDataLive());
+}
+
+// Applied on read, not just when the cache is built, so retiring a school
+// takes effect immediately — even while a cached copy or the paused-
+// collection snapshot built before the retirement is still being served.
+// Only the current-season panels; historical seasons keep every school.
+function withoutRetiredSchools(data: SchoolsCache): SchoolsCache {
+  const keep = (s: SchoolRow) => isActiveSchool(s.name);
+  if (data.schools.every(keep) && data.sinceInceptionSchools.every(keep)) return data;
+  const schools = rerank(data.schools.filter(keep));
+  const len = schools.length || 1;
+  const retired = new Set(data.schools.filter((s) => !keep(s)).map((s) => s.name));
+  return {
+    ...data,
+    schools,
+    sinceInceptionSchools: rerank(data.sinceInceptionSchools.filter(keep)),
+    totalNAV: schools.reduce((s, x) => s + x.nav, 0),
+    avgUsdReturn: schools.reduce((s, x) => s + x.usdReturn, 0) / len,
+    avgEthReturn: schools.reduce((s, x) => s + x.ethReturn, 0) / len,
+    avgDeployed: schools.reduce((s, x) => s + x.pctDeployed, 0) / len,
+    tokenToSchools: Object.fromEntries(
+      Object.entries(data.tokenToSchools)
+        .map(([ticker, names]) => [ticker, names.filter((n) => !retired.has(n))] as const)
+        .filter(([, names]) => names.length > 0)
+    ),
+  };
 }
 
 export const getAllPrices = unstable_cache(
