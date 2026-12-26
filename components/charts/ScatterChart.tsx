@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "@/components/ThemeProvider";
 import { SchoolRow } from "@/lib/types";
 import { formatUSD } from "@/lib/utils";
-import { schoolDisplayName } from "@/lib/schoolData";
+import { schoolDisplayName, schoolNameFromSlug } from "@/lib/schoolData";
 
 export function DeploymentScatter({ schools }: { schools: SchoolRow[] }) {
   const router = useRouter();
@@ -60,7 +60,7 @@ export function DeploymentScatter({ schools }: { schools: SchoolRow[] }) {
           data={data}
           fill="#34d399"
           cursor="pointer"
-          onClick={(point: any) => router.push(`/schools/${point.slug}`)}
+          onClick={(point: any) => { if (schoolNameFromSlug(point.slug)) router.push(`/schools/${point.slug}`); }}
           onMouseEnter={(point: any) => setHoveredName(point.name)}
           onMouseLeave={() => setHoveredName(null)}
           shape={(props: any) => {

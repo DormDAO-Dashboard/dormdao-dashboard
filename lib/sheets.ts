@@ -245,7 +245,7 @@ function parseLeaderboardSection(data: string[][], sectionMarker: string): Leade
 // panels), but intentionally still included via parseSinceInception /
 // parseHistoricalLeaderboard so their past performance keeps showing on
 // historical leaderboard panels.
-const INACTIVE_CURRENT_SCHOOLS = new Set(["uva", "imperial"]);
+const INACTIVE_CURRENT_SCHOOLS = new Set(["uva", "imperial", "waterloo"]);
 
 function parseLeaderboard(data: string[][]): LeaderboardEntry[] {
   return parseLeaderboardSection(data, "Member School Leaderboard (2025-2026)")

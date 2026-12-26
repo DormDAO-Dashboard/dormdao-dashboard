@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "@/components/ThemeProvider";
 import { SchoolRow } from "@/lib/types";
 import { formatUSD } from "@/lib/utils";
-import { schoolDisplayName, schoolShortName } from "@/lib/schoolData";
+import { schoolDisplayName, schoolShortName, schoolNameFromSlug } from "@/lib/schoolData";
 import { useEffect, useState } from "react";
 
 export function NavBarChart({ schools }: { schools: SchoolRow[] }) {
@@ -59,7 +59,7 @@ export function NavBarChart({ schools }: { schools: SchoolRow[] }) {
         fill="#34d399"
         cursor="pointer"
         activeBar={{ fillOpacity: 0.7 }}
-        onClick={(data: any) => router.push(`/schools/${data.slug}`)}
+        onClick={(data: any) => { if (schoolNameFromSlug(data.slug)) router.push(`/schools/${data.slug}`); }}
       >
         {!isMobile && (
           <LabelList

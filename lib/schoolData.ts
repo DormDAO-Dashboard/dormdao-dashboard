@@ -1,18 +1,27 @@
 import { slugify } from "./utils";
 
-// Currently active member schools. UVA and Imperial are no longer active
-// members — removed here so they drop out of signup/admin school pickers and
-// the /schools roster — but they're intentionally kept in SCHOOL_DISPLAY_NAMES
-// / SCHOOL_DOMAINS below, and in lib/sheets.ts historical-season parsing, so
-// their past performance still renders on historical leaderboard panels.
+// Currently active member schools. UVA, Imperial and Waterloo are no longer
+// active members — removed here so they drop out of signup/admin school
+// pickers, the /schools roster, current leaderboards, and their own portfolio
+// page (/schools/[slug] 404s) — but they're intentionally kept in
+// SCHOOL_DISPLAY_NAMES / SCHOOL_DOMAINS below, and in lib/sheets.ts
+// historical-season parsing / lib/seasonBaseline.ts's 25-26 final figures,
+// so their past performance still renders on historical leaderboard panels.
 export const SCHOOL_NAMES = [
   "Berkeley", "Boston College", "Cambridge", "Columbia", "Cornell",
   "Dartmouth", "Michigan", "NYU", "Oregon",
   "Penn", "Purdue", "St. Andrews", "Texas", "USC",
-  "Vanderbilt", "Villanova", "Waterloo",
+  "Vanderbilt", "Villanova",
 ] as const;
 
 export type SchoolName = (typeof SCHOOL_NAMES)[number];
+
+// False for a retired school (UVA, Imperial, Waterloo) that still appears on
+// historical leaderboards — its /schools/[slug] page no longer exists, so
+// callers render its name as plain text instead of a link.
+export function isActiveSchool(name: string): boolean {
+  return (SCHOOL_NAMES as readonly string[]).includes(name);
+}
 
 // Resolves a URL slug back to the internal school name, independent of the
 // (possibly currently-broken) sheet data — used by the positions API/tab so

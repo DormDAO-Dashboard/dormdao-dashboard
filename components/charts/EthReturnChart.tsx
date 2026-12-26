@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "@/components/ThemeProvider";
 import { SchoolRow } from "@/lib/types";
 import { formatPct } from "@/lib/utils";
-import { schoolDisplayName, schoolShortName } from "@/lib/schoolData";
+import { schoolDisplayName, schoolShortName, schoolNameFromSlug } from "@/lib/schoolData";
 import { useEffect, useState } from "react";
 
 export function EthReturnChart({ schools }: { schools: SchoolRow[] }) {
@@ -67,7 +67,7 @@ export function EthReturnChart({ schools }: { schools: SchoolRow[] }) {
         radius={[4, 4, 0, 0]}
         cursor="pointer"
         activeBar={{ fillOpacity: 0.7 }}
-        onClick={(data: any) => router.push(`/schools/${data.slug}`)}
+        onClick={(data: any) => { if (schoolNameFromSlug(data.slug)) router.push(`/schools/${data.slug}`); }}
       >
         {sorted.map((s, i) => (
           <Cell key={i} fill={s.ethReturn >= 0 ? "#34d399" : "#f87171"} />

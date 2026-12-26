@@ -5,9 +5,20 @@ import { SchoolRow } from "@/lib/types";
 import { SchoolLogo } from "@/components/SchoolLogo";
 import { formatNav, formatPct, cn, slugify } from "@/lib/utils";
 import { getSchoolColors } from "@/lib/schoolColors";
-import { schoolDisplayName, schoolShortName, getQuarterLabel } from "@/lib/schoolData";
+import { schoolDisplayName, schoolShortName, getQuarterLabel, isActiveSchool } from "@/lib/schoolData";
 import { createClient } from "@/lib/supabase/client";
 import { ChevronUp, ChevronDown, ChevronsUpDown } from "lucide-react";
+
+// A retired school (still on historical panels) has no portfolio page left
+// to link to — same layout, just not clickable.
+function SchoolNameLink({ name, slug, children }: { name: string; slug: string; children: React.ReactNode }) {
+  const className = "flex items-center gap-2 min-w-0 transition-colors";
+  return isActiveSchool(name) ? (
+    <Link href={`/schools/${slug}`} className={`${className} hover:text-primary`} title={schoolDisplayName(name)}>{children}</Link>
+  ) : (
+    <div className={className} title={schoolDisplayName(name)}>{children}</div>
+  );
+}
 
 // ─── Fixed panel widths ───────────────────────────────────────────────────────
 // Measured from the previous 1fr/2fr/1fr responsive grid at a standard desktop
@@ -188,11 +199,11 @@ function QuarterlyTable({ schools, userSlug }: { schools: SchoolRow[]; userSlug:
             >
               <td className="px-2 py-2"><RankBadge rank={i + 1} /></td>
               <td className="px-3 py-2 overflow-hidden">
-                <Link href={`/schools/${s.slug}`} className="flex items-center gap-2 min-w-0 hover:text-primary transition-colors" title={schoolDisplayName(s.name)}>
+                <SchoolNameLink name={s.name} slug={s.slug}>
                   <SchoolLogo name={s.name} size={15} />
                   <span className="text-xs text-gray-900 dark:text-white font-semibold truncate min-w-0">{schoolShortName(s.name)}</span>
                   {isYou && <YouBadge />}
-                </Link>
+                </SchoolNameLink>
               </td>
               <td className="px-3 py-2 text-right"><ReturnCell value={s.usdReturn} /></td>
               <td className="px-3 py-2 text-right"><ReturnCell value={s.ethReturn} /></td>
@@ -273,11 +284,11 @@ function SeasonTable({ schools, userSlug }: { schools: SchoolRow[]; userSlug: st
             >
               <td className="px-2 py-2"><RankBadge rank={displayRank} /></td>
               <td className="px-3 py-2 overflow-hidden">
-                <Link href={`/schools/${s.slug}`} className="flex items-center gap-2 min-w-0 hover:text-primary transition-colors" title={schoolDisplayName(s.name)}>
+                <SchoolNameLink name={s.name} slug={s.slug}>
                   <SchoolLogo name={s.name} size={15} />
                   <span className="text-xs text-gray-900 dark:text-white font-semibold truncate min-w-0">{schoolDisplayName(s.name)}</span>
                   {isYou && <YouBadge />}
-                </Link>
+                </SchoolNameLink>
               </td>
               <td className="px-3 py-2 text-right font-mono text-gray-700 dark:text-gray-300 text-xs tabular-nums">{formatNav(s.nav)}</td>
               <td className="px-3 py-2 text-right"><ReturnCell value={s.usdReturn} /></td>
@@ -348,11 +359,11 @@ function AllTimeTable({ schools, userSlug }: { schools: SchoolRow[]; userSlug: s
             >
               <td className="px-2 py-2"><RankBadge rank={displayRank} /></td>
               <td className="px-3 py-2 overflow-hidden">
-                <Link href={`/schools/${s.slug}`} className="flex items-center gap-2 min-w-0 hover:text-primary transition-colors" title={schoolDisplayName(s.name)}>
+                <SchoolNameLink name={s.name} slug={s.slug}>
                   <SchoolLogo name={s.name} size={15} />
                   <span className="text-xs text-gray-900 dark:text-white font-semibold truncate min-w-0">{schoolShortName(s.name)}</span>
                   {isYou && <YouBadge />}
-                </Link>
+                </SchoolNameLink>
               </td>
               <td className="px-3 py-2 text-right"><ReturnCell value={s.usdReturn} /></td>
               <td className="px-3 py-2 text-right"><ReturnCell value={s.ethReturn} /></td>

@@ -13,7 +13,6 @@ const SCHOOLS = [
   { name: "NYU",           slug: "nyu" },
   { name: "Cornell",       slug: "cornell" },
   { name: "Columbia",      slug: "columbia" },
-  { name: "Waterloo",      slug: "waterloo" },
   { name: "Berkeley",      slug: "berkeley" },
   { name: "Purdue",        slug: "purdue" },
   { name: "Vanderbilt",    slug: "vanderbilt" },

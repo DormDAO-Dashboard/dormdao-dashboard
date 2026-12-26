@@ -8,6 +8,7 @@ import { getPricesForTickers } from "./prices";
 import { SEASON_START_NAV_USD, SEASON_START_NAV_ETH, SEASON_START_ETH_USD, inceptionBaselineForYear, getSchools2526 } from "./seasonBaseline";
 import { HYPERLIQUID_VAULT_POSITIONS } from "./hyperliquidVaults";
 import { getVaultUserEquityUsd } from "./hyperliquid";
+import { SCHOOL_NAMES } from "./schoolData";
 
 export type { SchoolRowWithHoldings } from "./sheets";
 
@@ -86,7 +87,12 @@ async function applyInternallyComputedSchools(
   schools: SchoolRowWithHoldings[],
   lastPrices: PriceMap,
 ): Promise<{ schools: SchoolRowWithHoldings[]; prices: PriceMap }> {
-  const positionsBySchool = await getPositionsBySchool();
+  // Only active schools — a retired school (not in SCHOOL_NAMES) can still
+  // have positions-table rows, which would otherwise re-add it to the
+  // current-season list below.
+  const positionsBySchool = Object.fromEntries(
+    Object.entries(await getPositionsBySchool()).filter(([name]) => (SCHOOL_NAMES as readonly string[]).includes(name))
+  );
   const needsComputedNav = schools.filter(
     (s) => (s.holdings?.length ?? 0) > 0 && !positionsBySchool[s.name]
   );

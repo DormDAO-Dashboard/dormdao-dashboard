@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { SchoolRow } from "@/lib/types";
 import { formatNav, formatUSD, formatPct } from "@/lib/utils";
-import { schoolDisplayName } from "@/lib/schoolData";
+import { schoolDisplayName, isActiveSchool } from "@/lib/schoolData";
 import { ChevronUp, ChevronDown, ChevronsUpDown } from "lucide-react";
 
 type SortKey = "rank" | "nav" | "usdReturn" | "ethReturn" | "pctDeployed";
@@ -70,12 +70,16 @@ export function SortableLeaderboard({ schools }: { schools: SchoolRow[] }) {
             >
               <td className="px-5 py-3"><RankBadge rank={s.rank} /></td>
               <td className="px-5 py-3">
-                <Link
-                  href={`/schools/${s.slug}`}
-                  className="text-gray-900 dark:text-white hover:text-primary font-medium transition-colors"
-                >
-                  {schoolDisplayName(s.name)}
-                </Link>
+                {isActiveSchool(s.name) ? (
+                  <Link
+                    href={`/schools/${s.slug}`}
+                    className="text-gray-900 dark:text-white hover:text-primary font-medium transition-colors"
+                  >
+                    {schoolDisplayName(s.name)}
+                  </Link>
+                ) : (
+                  <span className="text-gray-900 dark:text-white font-medium">{schoolDisplayName(s.name)}</span>
+                )}
               </td>
               <td className="px-5 py-3 text-right font-mono text-gray-700 dark:text-gray-400">
                 {formatNav(s.nav)}

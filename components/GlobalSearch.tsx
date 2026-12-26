@@ -26,7 +26,6 @@ const SCHOOLS = [
   { name: "Penn",           slug: "penn" },
   { name: "Cornell",        slug: "cornell" },
   { name: "St. Andrews",    slug: "st-andrews" },
-  { name: "Waterloo",       slug: "waterloo" },
   { name: "NYU",            slug: "nyu" },
   { name: "Berkeley",       slug: "berkeley" },
   { name: "Dartmouth",      slug: "dartmouth" },

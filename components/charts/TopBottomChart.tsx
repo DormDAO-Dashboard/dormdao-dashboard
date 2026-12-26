@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "@/components/ThemeProvider";
 import { SchoolRow } from "@/lib/types";
 import { formatPct } from "@/lib/utils";
-import { schoolDisplayName } from "@/lib/schoolData";
+import { schoolDisplayName, schoolNameFromSlug } from "@/lib/schoolData";
 
 export function TopBottomChart({ schools }: { schools: SchoolRow[] }) {
   const router = useRouter();
@@ -55,7 +55,7 @@ export function TopBottomChart({ schools }: { schools: SchoolRow[] }) {
           radius={[0, 4, 4, 0]}
           cursor="pointer"
           activeBar={{ fillOpacity: 0.7 }}
-          onClick={(data: any) => router.push(`/schools/${data.slug}`)}
+          onClick={(data: any) => { if (schoolNameFromSlug(data.slug)) router.push(`/schools/${data.slug}`); }}
         >
           {data.map((entry, i) => (
             <Cell key={i} fill={entry.value >= 0 ? "#34d399" : "#f87171"} />
